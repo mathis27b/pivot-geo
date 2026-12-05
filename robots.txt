@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://pivot-geo.fr/sitemap.xml

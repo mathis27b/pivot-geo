@@ -1,0 +1,707 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PIVOT · Dossiers de géopolitique</title>
+<meta name="description" content="Des dossiers de géopolitique illustrés : un globe, des cartes animées et des sources vérifiables pour comprendre les grands enjeux internationaux.">
+<meta name="theme-color" content="#05080d">
+<meta property="og:site_name" content="PIVOT">
+<meta property="og:type" content="website">
+<meta property="og:title" content="PIVOT · Dossiers de géopolitique">
+<meta property="og:description" content="Des dossiers de géopolitique illustrés : un globe, des cartes animées et des sources vérifiables pour comprendre les grands enjeux internationaux.">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:image" content="https://pivot-geo.fr/og-fr.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="fr" href="https://pivot-geo.fr/">
+<link rel="alternate" hreflang="en" href="https://pivot-geo.fr/en.html">
+<link rel="alternate" hreflang="x-default" href="https://pivot-geo.fr/">
+<link rel="canonical" href="https://pivot-geo.fr/">
+<meta property="og:url" content="https://pivot-geo.fr/">
+<link rel="alternate" type="application/rss+xml" title="PIVOT · Mises à jour des dossiers" href="https://pivot-geo.fr/feed-fr.xml">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"PIVOT","description":"Des dossiers de géopolitique illustrés : un globe, des cartes animées et des sources vérifiables pour comprendre les grands enjeux internationaux.","inLanguage":"fr","url":"https://pivot-geo.fr/"}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..700&family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap">
+<style>
+body{margin:0}[hidden]{display:none!important}img{max-width:100%}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+
+/* Layout: the same polar-night globe as the dossiers, turning on the right; on the left a manifesto, then the index of dossiers read like a journal's table of contents. Each dossier is a pin on the globe. */
+:root {
+  color-scheme: dark;
+  --ink: #05080d;
+  --ocean: #0a1322;
+  --land: #18212c;
+  --line: #34465c;
+  --hair: rgba(140, 168, 198, 0.16);
+  --fg: #e6ecf2;
+  --fg-soft: #c9d3dd;
+  --muted: #8d9bac;
+  --glacier: #7dbedb;
+  --glacier-deep: #2b4a5d;
+  --signal: #e2a14e;
+  --font-display: "Newsreader", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --font-ui: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-data: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --gutter: max(16px, 4vw);
+  --col: min(34rem, 44vw);
+  --bar-h: 52px;
+}
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  background: var(--ink); color: var(--fg); font-family: var(--font-display);
+  font-size: 17px; line-height: 1.55; -webkit-font-smoothing: antialiased; overflow-x: hidden;
+}
+a { color: var(--glacier); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+a:focus-visible, button:focus-visible, .row:focus-visible { outline: 2px solid var(--glacier); outline-offset: 3px; border-radius: 2px; }
+
+#globe { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; cursor: grab; touch-action: pan-y; }
+#globe.dragging { cursor: grabbing; }
+#pins { position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+.pin {
+  position: absolute; left: 0; top: 0; width: 28px; height: 28px; margin: -14px 0 0 -14px; padding: 0;
+  border: 0; background: transparent; cursor: pointer; pointer-events: auto; opacity: 0;
+  transition: opacity .3s ease;
+}
+.pin i { position: absolute; inset: 9px; border-radius: 50%; }
+.pin.pub i { background: var(--glacier); box-shadow: 0 0 0 3px rgba(125,190,219,.22), 0 0 16px rgba(125,190,219,.8); }
+.pin.pub::after {
+  content: ""; position: absolute; inset: 9px; border-radius: 50%; border: 1.5px solid var(--glacier);
+  animation: pulse 2.6s ease-out infinite;
+}
+@keyframes pulse { from { transform: scale(1); opacity: .9; } to { transform: scale(3.2); opacity: 0; } }
+.pin.soon i { border: 1.5px solid var(--fg-soft); background: rgba(5,8,13,.6); inset: 10px; }
+.pin.on i { transform: scale(1.35); }
+.pin.soon.on i { border-color: var(--signal); }
+@media (prefers-reduced-motion: reduce) { .pin.pub::after { animation: none; display: none; } }
+.tip {
+  position: fixed; z-index: 2; left: 0; top: 0; pointer-events: none; width: max-content; max-width: min(19rem, 70vw);
+  background: rgba(7,12,20,.94); border: 1px solid var(--hair); padding: 10px 12px; border-radius: 2px;
+  opacity: 0; transition: opacity .2s ease;
+}
+.tip.show { opacity: 1; }
+.tip small { display: block; font-family: var(--font-ui); font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--glacier); font-weight: 600; margin-bottom: 4px; }
+.tip small.soon { color: var(--muted); }
+.tip span { font-size: 15px; line-height: 1.35; color: var(--fg); }
+
+.topbar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 6;
+  padding: env(safe-area-inset-top, 0px) var(--gutter) 0;
+  height: calc(var(--bar-h) + env(safe-area-inset-top, 0px));
+  display: flex; align-items: center; gap: 18px;
+  background: linear-gradient(to bottom, rgba(5,8,13,.94), rgba(5,8,13,.7) 70%, rgba(5,8,13,0));
+}
+.brand { font-family: var(--font-ui); font-weight: 700; letter-spacing: .38em; font-size: 14px; color: var(--fg); text-decoration: none; }
+.brand b { color: var(--glacier); font-weight: 700; }
+.nav { margin-left: auto; display: flex; gap: 22px; align-items: center; }
+.nav a { font-family: var(--font-ui); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; font-weight: 600; color: var(--fg-soft); text-decoration: none; }
+.nav a:hover { color: var(--glacier); }
+.readout {
+  position: fixed; z-index: 2; right: var(--gutter); bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  font-family: var(--font-data); font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; letter-spacing: .03em;
+  transition: opacity .4s; display: flex; gap: 14px; align-items: center;
+}
+.readout .hint { color: var(--glacier); transition: opacity .6s; }
+body.dragged .readout .hint { opacity: 0; }
+.row .links { display: block; font-family: var(--font-ui); font-size: 12px; color: var(--muted); margin-top: 8px; letter-spacing: .02em; }
+.row .upd { display: block; font-family: var(--font-ui); font-size: 12px; color: var(--muted); margin-top: 8px; letter-spacing: .02em; }
+.row .upd b { font-weight: 600; color: var(--fg-soft); }
+.row .upd + .links { margin-top: 3px; }
+.row .links b { font-family: var(--font-data); font-weight: 500; color: var(--glacier); }
+body.past .readout { opacity: 0; }
+
+main { position: relative; z-index: 3; padding-inline: var(--gutter); pointer-events: none; }
+main > * { pointer-events: auto; }
+.hero {
+  min-height: 92svh; max-width: var(--col); display: flex; flex-direction: column; justify-content: center;
+  padding-block: calc(var(--bar-h) + 6svh) 8svh; pointer-events: none;
+}
+.hero > * { pointer-events: auto; }
+.kicker { font-family: var(--font-ui); font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--glacier); font-weight: 600; margin: 0 0 20px; }
+h1 {
+  font-family: var(--font-display); font-weight: 500; font-size: clamp(2.5rem, 5vw, 4.4rem); line-height: 1.03;
+  letter-spacing: -0.014em; margin: 0 0 24px; text-wrap: balance; font-variation-settings: "opsz" 72;
+}
+h1 em { font-style: italic; color: var(--glacier); font-weight: 400; }
+.lede { font-size: 1.2rem; line-height: 1.5; color: var(--fg-soft); margin: 0 0 30px; max-width: 36ch; }
+.ctas { display: flex; flex-wrap: wrap; gap: 12px; margin: 0; }
+.btn {
+  display: inline-flex; align-items: center; gap: 10px; text-decoration: none;
+  font-family: var(--font-ui); font-size: 13px; letter-spacing: .08em; text-transform: uppercase; font-weight: 600;
+  padding: 12px 16px; border-radius: 2px; border: 1px solid var(--hair); color: var(--fg);
+}
+.btn.primary { background: var(--glacier); border-color: var(--glacier); color: var(--ink); }
+.btn.primary:hover { background: #95cde5; }
+.btn:not(.primary):hover { border-color: var(--glacier); }
+
+.index { max-width: var(--col); padding-block: 8svh 14svh; scroll-margin-top: calc(var(--bar-h) + 8px); }
+.index-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; border-bottom: 1px solid var(--hair); padding-bottom: 14px; }
+.index-head h2 { font-family: var(--font-display); font-weight: 600; font-size: 1.9rem; margin: 0; font-variation-settings: "opsz" 48; }
+.count { font-family: var(--font-data); font-size: 12px; color: var(--muted); }
+.rows { list-style: none; margin: 0; padding: 0; }
+.row {
+  display: grid; grid-template-columns: 2.6rem 1fr auto; gap: 4px 14px; align-items: start;
+  padding: 20px 6px 20px 0; border-bottom: 1px solid var(--hair); color: inherit; text-decoration: none;
+  transition: background .2s ease;
+}
+.row > * { min-width: 0; }
+.row .num { font-family: var(--font-data); font-size: 13px; color: var(--glacier); padding-top: 3px; }
+.row .meta { font-family: var(--font-ui); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); font-weight: 600; display: flex; flex-wrap: wrap; gap: 4px 12px; margin-bottom: 6px; }
+.row .q { font-size: 1.32rem; line-height: 1.25; color: var(--fg); text-wrap: balance; display: block; }
+.row .sub { display: block; color: var(--fg-soft); font-size: 15.5px; margin-top: 6px; }
+.row .go { font-family: var(--font-ui); font-size: 18px; color: var(--glacier); padding-top: 22px; transition: transform .2s ease; }
+a.row:hover, a.row:focus-visible, .row.on { background: linear-gradient(to right, rgba(125,190,219,.07), transparent 80%); }
+a.row:hover .go { transform: translateX(4px); }
+.row.soon .num { color: var(--muted); }
+.row.soon .q { color: var(--fg-soft); }
+.chip { font-family: var(--font-ui); font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; font-weight: 600; border: 1px solid var(--hair); color: var(--muted); padding: 2px 7px; border-radius: 2px; }
+.chip.pub { color: var(--ink); background: var(--glacier); border-color: var(--glacier); }
+
+.after { position: relative; z-index: 4; background: var(--ink); border-top: 1px solid var(--hair); padding-inline: var(--gutter); }
+footer { padding-block: 34px 40px; display: grid; grid-template-columns: 1fr auto; gap: 18px 32px; align-items: end; }
+footer p { margin: 0; max-width: 56ch; color: var(--fg-soft); font-size: 15.5px; }
+footer .small { font-family: var(--font-ui); font-size: 12px; color: var(--muted); letter-spacing: .04em; }
+
+@media (max-width: 859px) {
+  :root { --col: 100%; }
+  .hero { min-height: 0; justify-content: flex-start; padding-block: 58svh 6svh; max-width: 34rem; }
+  h1 { font-size: 2.35rem; }
+  .lede { font-size: 1.08rem; }
+  .index { max-width: 34rem; padding-block: 4svh 10svh; background: var(--ink); margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); }
+  .row .q { font-size: 1.18rem; }
+  .readout { display: none; }
+  footer { grid-template-columns: 1fr; }
+}
+
+/* ---------- globe loading state: placed where the globe will be ---------- */
+.gl-ring { --x0: min(max(16px, 4vw) + min(34rem, 44vw) + 24px, 55%); left: calc((var(--x0) + 100%) / 2); top: calc((52px + 100%) / 2); width: calc(min(100% - var(--x0), 100vh - 52px) * .82); }
+@media (max-width: 859px) { .gl-ring { left: 50%; top: calc((52px + 56%) / 2); width: calc(min(100%, 56vh - 52px) * .82); } }
+#globe { transition: opacity .9s ease; }
+body:not(.gl-ready) #globe { opacity: 0; }
+
+/* ---------- motion ---------- */
+.curtain { position: fixed; inset: 0; z-index: 40; background: var(--ink); pointer-events: none; opacity: 0; transition: opacity .3s ease; }
+body.arriving .curtain { animation: curtainOut .6s ease both; }
+body.leaving .curtain { opacity: 1; animation: none; }
+@keyframes curtainOut { from { opacity: 1; } to { opacity: 0; } }
+
+.lang { position: relative; display: flex; padding: 2px; gap: 0; border: 1px solid var(--hair); border-radius: 2px; font-family: var(--font-ui); font-size: 12px; font-weight: 600; letter-spacing: .08em; }
+.lang .thumb { position: absolute; top: 2px; bottom: 2px; left: 2px; width: calc(50% - 2px); background: var(--fg-soft); border-radius: 1px; transition: transform .34s cubic-bezier(.3,.9,.3,1), background-color .2s; }
+.lang[data-on="en"] .thumb { transform: translateX(100%); }
+.lang a, .lang span { position: relative; z-index: 1; width: 2.5em; padding: 5px 0; text-align: center; text-decoration: none; color: var(--muted); background: none; transition: color .25s ease; }
+.lang [aria-current] { color: var(--ink); }
+.lang a:hover { color: var(--glacier); }
+.lang.switching [aria-current] { color: var(--muted); }
+.lang.switching a { color: var(--ink); }
+
+.btn, .toc-btn, .chrono-nav button { transition: transform .18s cubic-bezier(.3,.9,.3,1), background-color .2s, border-color .2s, color .2s; }
+.btn:active, .toc-btn:active, .chrono-nav button:active:not(:disabled) { transform: scale(.96); }
+.btn.primary:hover { transform: translateY(-1px); }
+.btn.primary:active { transform: translateY(0) scale(.96); }
+.ref, .term, .nav a, .crumb, footer a { transition: color .2s ease; }
+.progress span { transition: width .15s linear; }
+
+.toc:not([hidden]) { animation: drop .26s cubic-bezier(.2,.8,.2,1) both; transform-origin: top right; }
+.toc.closing { animation: dropOut .16s ease both; }
+.toc:not([hidden]) li { animation: fadeUp .34s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i, 0) * 22ms + 40ms); }
+@keyframes drop { from { opacity: 0; transform: translateY(-8px) scale(.98); } }
+@keyframes dropOut { to { opacity: 0; transform: translateY(-6px); } }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } }
+
+.pop:not([hidden]) { animation: popIn .2s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes popIn { from { opacity: 0; scale: .96; } }
+
+.chapter.flip { animation: fadeUp .4s cubic-bezier(.2,.8,.2,1) both; }
+#event.swap { animation: fadeUp .4s cubic-bezier(.2,.8,.2,1) both; }
+.rail::after { content: ""; position: absolute; left: 0; top: 16px; height: 1px; width: calc(var(--p, 0) * 100%); background: var(--glacier); transition: width .55s cubic-bezier(.3,.9,.3,1); }
+.tick { z-index: 1; }
+.tick i { transition: transform .25s cubic-bezier(.3,.9,.3,1), background-color .25s, border-color .25s; }
+
+@media (min-width: 860px) {
+  .step .panel { transition: opacity .6s ease, transform .6s cubic-bezier(.2,.8,.2,1); }
+  .step:not(.is-active) .panel { opacity: .45; transform: translateX(-8px); }
+}
+
+.pin::before { content: ""; position: absolute; inset: 9px; border-radius: 50%; border: 2px solid var(--glacier); opacity: 0; pointer-events: none; }
+.pin.ping::before { animation: ping .7s ease-out both; }
+@keyframes ping { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(4); } }
+.pin i { transition: transform .25s cubic-bezier(.3,.9,.3,1), border-color .2s; }
+a.row.opening { background: linear-gradient(to right, rgba(125,190,219,.16), transparent 85%); }
+.tip { transition: opacity .2s ease, translate .2s ease; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0ms !important; transition-duration: .01ms !important; }
+  .curtain { display: none; }
+}
+
+/* ---------- globe loading state: a wireframe globe turns where the real one will appear ---------- */
+.gl-wait { position: fixed; inset: 0; z-index: 0; pointer-events: none; transition: opacity .7s ease; }
+body.gl-ready .gl-wait { opacity: 0; }
+body.gl-failed .gl-wait { display: none; }
+.gl-ring { position: absolute; aspect-ratio: 1; transform: translate(-50%, -50%); display: grid; place-items: center; opacity: 0; animation: glIn .6s ease .35s forwards; }
+.gl-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke: var(--glacier); stroke-width: 1; animation: glPulse 2.4s ease-in-out infinite; }
+.gl-ring svg * { vector-effect: non-scaling-stroke; }
+.gl-ring .rim { stroke-opacity: .55; }
+.gl-ring .grid { stroke-opacity: .2; }
+.gl-ring .m { stroke-opacity: .32; transform-box: fill-box; transform-origin: center; animation: glTurn 4.8s ease-in-out infinite; }
+.gl-ring .m2 { animation-delay: -1.6s; }
+.gl-ring .m3 { animation-delay: -3.2s; }
+.gl-ring span { position: relative; font-family: var(--font-data); font-size: 11px; letter-spacing: .08em; color: var(--muted); background: rgba(5,8,13,.7); padding: 2px 7px; white-space: nowrap; }
+@keyframes glIn { to { opacity: 1; } }
+@keyframes glPulse { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+@keyframes glTurn { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(.03); } }
+@media (prefers-reduced-motion: reduce) {
+  .gl-ring svg, .gl-ring .m { animation: none; }
+  .gl-ring .m { transform: scaleX(.5); }
+  .gl-ring .m2 { transform: scaleX(.86); }
+  .gl-ring .m3 { transform: scaleX(.14); }
+}
+</style>
+</head>
+<body>
+<div class="curtain" aria-hidden="true"></div>
+<script>try{if(sessionStorage.getItem("pivot-nav")){document.body.classList.add("arriving");sessionStorage.removeItem("pivot-nav")}}catch(e){}</script>
+<canvas id="globe" aria-hidden="true"></canvas>
+<div class="gl-wait" aria-hidden="true"><div class="gl-ring"><svg viewBox="-50 -50 100 100"><circle class="rim" r="49"/><path class="grid" d="M-49 0H49M-42.4 -24.5H42.4M-42.4 24.5H42.4"/><ellipse class="m" rx="49" ry="49"/><ellipse class="m m2" rx="49" ry="49"/><ellipse class="m m3" rx="49" ry="49"/></svg><span>Chargement de la carte</span></div></div>
+<div id="pins" aria-hidden="true"></div>
+<div class="tip" id="tip" aria-hidden="true"><small></small><span></span></div>
+
+<header class="topbar">
+  <a class="brand" href="#top">PIV<b>O</b>T</a>
+  <nav class="nav" aria-label="Navigation principale">
+    <a href="#dossiers">Dossiers</a>
+    <span class="lang" data-on="fr" role="group" aria-label="Langue"><i class="thumb" aria-hidden="true"></i><span aria-current="true">FR</span><a href="en.html" hreflang="en" lang="en" data-lang-switch="en">EN</a></span>
+  </nav>
+</header>
+<div class="readout" id="readout" aria-hidden="true"><span class="hint">↔ Glisser pour faire tourner le globe</span><span id="coords"></span></div>
+
+<main id="top">
+  <section class="hero">
+    <p class="kicker">Dossiers de géopolitique</p>
+    <h1>Une question précise, une carte, <em>des sources.</em></h1>
+    <p class="lede">Chaque dossier part d'une question d'actualité internationale et y répond pas à pas, sur un globe que l'on fait tourner en lisant. Les faits sont sourcés et datés.</p>
+    <p class="ctas">
+      <a class="btn primary" href="terres-rares.html">Lire le dernier dossier <span aria-hidden="true">→</span></a>
+      <a class="btn" href="#dossiers">Tous les dossiers</a>
+    </p>
+  </section>
+
+  <section class="index" id="dossiers" aria-labelledby="dossiers-title">
+    <div class="index-head">
+      <h2 id="dossiers-title">Les dossiers</h2>
+      <span class="count" id="count"></span>
+    </div>
+    <ol class="rows" id="rows"></ol>
+  </section>
+</main>
+
+<div class="after">
+  <footer>
+    <p>Le nom renvoie au «&nbsp;pivot géographique de l'histoire&nbsp;», la zone que le géographe britannique Halford Mackinder plaçait en 1904 au centre des rivalités entre puissances.</p>
+    <span class="small">PIVOT · 2026</span>
+  </footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script>
+(() => {
+'use strict';
+const LANG = 'fr';
+document.documentElement.lang = LANG;
+const T = {
+  fr: { pub: 'Publié', soon: 'En préparation', upd: 'Dernière mise à jour', dossier: 'Dossier', min: 'min', linked: 'Lié à', W: 'O', alt: 'alt.', locale: 'fr-FR',
+    count: (p, s) => `${p} publié${p > 1 ? 's' : ''} · ${s} en préparation` },
+  en: { pub: 'Published', soon: 'In preparation', upd: 'Latest update', dossier: 'Dossier', min: 'min', linked: 'Linked to', W: 'W', alt: 'alt.', locale: 'en-GB',
+    count: (p, s) => `${p} published · ${s} in preparation` },
+}[LANG];
+// latest journal entry of each published dossier, filled in by the build: { href: { date, short } }
+const LAST = {"groenland.html":{"date":"31 octobre 2026","short":"Chapitres 10 et 11, banquise année par année depuis 1979"},"greenland.html":{"date":"31 October 2026","short":"Chapters 10 and 11, sea ice year by year since 1979"},"taiwan.html":{"date":"1er décembre 2026","short":"Publication du dossier, à jour des élections du 28 novembre 2026"},"taiwan-en.html":{"date":"1 December 2026","short":"Dossier published, up to date with the elections of 28 November 2026"},"terres-rares.html":{"date":"2 décembre 2026","short":"Publication du dossier, à jour de la trêve prolongée jusqu'au 10 janvier 2027"},"rare-earths.html":{"date":"2 December 2026","short":"Dossier published, up to date with the truce extended to 10 January 2027"}};
+const DOSSIERS = [
+  { n: '01', pub: true, min: { fr: 19, en: 16 }[LANG], at: [-42, 72], href: { fr: 'groenland.html', en: 'greenland.html' }[LANG],
+    fr: { region: 'Arctique', q: 'Pourquoi le Groenland est-il devenu un enjeu stratégique ?', sub: 'Géographie, climat, ressources et acteurs d’une crise entre alliés de l’OTAN.', date: '31 octobre 2026' },
+    en: { region: 'Arctic', q: 'Why has Greenland become a strategic issue?', sub: 'Geography, climate, resources and the actors in a crisis between NATO allies.', date: '31 October 2026' } },
+  { n: '02', pub: true, min: { fr: 20, en: 17 }[LANG], at: [121.0, 23.7], href: { fr: 'taiwan.html', en: 'taiwan-en.html' }[LANG],
+    fr: { region: 'Asie de l’Est', q: 'Le « bouclier de silicium » protège-t-il vraiment Taïwan ?', sub: 'Puces, pression militaire chinoise et alliances autour d’une île que Pékin revendique.', date: '1er décembre 2026' },
+    en: { region: 'East Asia', q: 'Does the “silicon shield” really protect Taiwan?', sub: 'Chips, Chinese military pressure and alliances around an island Beijing claims.', date: '1 December 2026' } },
+  { n: '03', pub: true, min: { fr: 19, en: 16 }[LANG], at: [109.8, 40.6], href: { fr: 'terres-rares.html', en: 'rare-earths.html' }[LANG],
+    fr: { region: 'Asie', q: 'La Chine peut-elle faire des terres rares une arme ?', sub: 'Mines, aimants, contrôles à l’exportation et ripostes autour de métaux que Pékin domine.', date: '2 décembre 2026' },
+    en: { region: 'Asia', q: 'Can China turn rare earths into a weapon?', sub: 'Mines, magnets, export controls and responses around metals Beijing dominates.', date: '2 December 2026' } },
+  { n: '04', at: [23.3, 54.2], fr: { region: 'Baltique', q: 'Le corridor de Suwałki est-il le point faible de l’OTAN ?' }, en: { region: 'Baltic', q: 'Is the Suwałki Gap NATO’s weak point?' } },
+  { n: '05', at: [1.5, 15.5], fr: { region: 'Sahel', q: 'Pourquoi la France a-t-elle perdu pied au Sahel ?' }, en: { region: 'Sahel', q: 'Why did France lose its footing in the Sahel?' } },
+  { n: '06', at: [35.09, 11.21], fr: { region: 'Afrique de l’Est', q: 'Le barrage éthiopien sur le Nil peut-il provoquer une guerre de l’eau ?' }, en: { region: 'East Africa', q: 'Could Ethiopia’s Nile dam spark a water war?' } },
+];
+// related dossiers, drawn as arcs on the globe
+const LINKS = [[0, 1], [0, 2], [0, 3], [1, 2]];
+DOSSIERS.forEach(d => Object.assign(d, d[LANG]));
+DOSSIERS.forEach(d => { const l = LAST && LAST[d.href]; if (l) { d.date = l.date; d.upd = l.short; } });
+DOSSIERS.forEach((d, i) => { d.links = LINKS.filter(l => l.includes(i)).map(l => l[0] === i ? l[1] : l[0]); });
+
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const D2R = Math.PI / 180, R = 100, EARTH_KM = 6371, FOV = 30;
+const $ = s => document.querySelector(s);
+const tok = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const COL = { ink: tok('--ink'), ocean: tok('--ocean'), land: tok('--land'), line: tok('--line'), glacier: tok('--glacier'), glacierDeep: tok('--glacier-deep') };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const typo = s => LANG === 'fr' ? s.replace(/(\p{L})-(?=\p{L})/gu, '$1‑').replace(/ ([?!:;»])/g, ' $1').replace(/« /g, '« ') : s.replace(/(\p{L})-(?=\p{L})/gu, '$1‑');
+function ll2v(lat, lon, r) {
+  const phi = (lon + 180) * D2R, th = (90 - lat) * D2R;
+  return new THREE.Vector3(-r * Math.sin(th) * Math.cos(phi), r * Math.cos(th), r * Math.sin(th) * Math.sin(phi));
+}
+function densify(pts, stepDeg) {
+  const out = [];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const a = pts[i], b = pts[i + 1], n = Math.max(1, Math.ceil(d3.geoDistance(a, b) / D2R / stepDeg)), ip = d3.geoInterpolate(a, b);
+    for (let j = 0; j < n; j++) out.push(ip(j / n));
+  }
+  out.push(pts[pts.length - 1]);
+  return out;
+}
+function fmtDeg(v, pos, neg) {
+  const a = Math.abs(v), d = Math.floor(a), m = Math.floor((a - d) * 60);
+  return `${d}°${String(m).padStart(2, '0')}′ ${v >= 0 ? pos : neg}`;
+}
+
+/* ---------- line material: fades out at the globe's horizon so a line never peeks past the sphere's edge ---------- */
+const HZ = { uCamDir: { value: new THREE.Vector3(0, 0, 1) }, uHorizon: { value: 0 } };
+function horizonFade(shader) {
+  shader.uniforms.uCamDir = HZ.uCamDir; shader.uniforms.uHorizon = HZ.uHorizon;
+  shader.vertexShader = 'varying vec3 vWorldP;\n' + shader.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n  vWorldP = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+  shader.fragmentShader = 'uniform vec3 uCamDir;\nuniform float uHorizon;\nvarying vec3 vWorldP;\n' + shader.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n  gl_FragColor.a *= smoothstep(0.0, 0.05, dot(normalize(vWorldP), uCamDir) - uHorizon);\n  if (gl_FragColor.a < 0.004) discard;');
+}
+function lineMat(color, opacity) {
+  const m = new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false });
+  m.onBeforeCompile = horizonFade;
+  return m;
+}
+function updateHorizon(camera) { HZ.uCamDir.value.copy(camera.position).normalize(); HZ.uHorizon.value = R / camera.position.length(); }
+
+/* ---------- index ---------- */
+const rows = $('#rows');
+const pubCount = DOSSIERS.filter(d => d.pub).length;
+$('#count').textContent = T.count(pubCount, DOSSIERS.length - pubCount);
+DOSSIERS.forEach((d, i) => {
+  const li = document.createElement('li');
+  const el = document.createElement(d.pub ? 'a' : 'div');
+  el.className = 'row' + (d.pub ? '' : ' soon');
+  if (d.pub) el.href = d.href; else el.tabIndex = 0;
+  el.innerHTML = `<span class="num">${d.n}</span><span><span class="meta"></span><span class="q"></span></span><span class="go" aria-hidden="true">${d.pub ? '→' : ''}</span>`;
+  const meta = el.querySelector('.meta');
+  const add = (t, cls) => { const s = document.createElement('span'); if (cls) s.className = cls; s.textContent = t; meta.appendChild(s); };
+  add(d.region);
+  if (d.pub) { add(T.pub, 'chip pub'); add(d.date); add(`${d.min} ${T.min}`); } else add(T.soon, 'chip');
+  const q = el.querySelector('.q'); q.textContent = typo(d.q);
+  let after = q;
+  if (d.sub) { const s = document.createElement('span'); s.className = 'sub'; s.textContent = d.sub; after.after(s); after = s; }
+  if (d.upd) { const s = document.createElement('span'); s.className = 'upd'; const b = document.createElement('b'); b.textContent = T.upd; s.append(b, ' · ' + d.upd); after.after(s); after = s; }
+  if (d.links.length) {
+    const s = document.createElement('span'); s.className = 'links';
+    s.append(T.linked + ' ');
+    d.links.forEach((j, k) => { const b = document.createElement('b'); b.textContent = DOSSIERS[j].n; s.append(b); if (k < d.links.length - 1) s.append(' · '); });
+    after.after(s);
+  }
+  li.appendChild(el); rows.appendChild(li);
+  d.row = el;
+});
+
+/* ---------- pins & tooltip ---------- */
+const pinLayer = $('#pins'), tip = $('#tip');
+DOSSIERS.forEach((d, i) => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.tabIndex = -1; b.className = 'pin ' + (d.pub ? 'pub' : 'soon');
+  b.innerHTML = '<i></i>';
+  b.addEventListener('mouseenter', () => focusDossier(i, false));
+  b.addEventListener('mouseleave', () => release());
+  b.addEventListener('click', () => open(i));
+  pinLayer.appendChild(b);
+  d.pin = b;
+});
+let focused = -1, releaseTimer = 0;
+function focusDossier(i, fly) {
+  clearTimeout(releaseTimer);
+  if (focused >= 0) { DOSSIERS[focused].row.classList.remove('on'); DOSSIERS[focused].pin.classList.remove('on'); }
+  focused = i;
+  const d = DOSSIERS[i];
+  d.row.classList.add('on'); d.pin.classList.add('on');
+  tip.querySelector('small').textContent = `${T.dossier} ${d.n} · ${d.pub ? T.pub : T.soon}`;
+  tip.querySelector('small').className = d.pub ? '' : 'soon';
+  tip.querySelector('span').textContent = typo(d.q);
+  tip.classList.add('show');
+  spin = false;
+  highlightLinks(i);
+  if (fly) flyTo({ lat: clamp(d.at[1], -60, 75), lon: d.at[0], k: 1.0 });
+}
+function release() {
+  clearTimeout(releaseTimer);
+  releaseTimer = setTimeout(() => {
+    if (focused >= 0) { DOSSIERS[focused].row.classList.remove('on'); DOSSIERS[focused].pin.classList.remove('on'); }
+    focused = -1; tip.classList.remove('show'); highlightLinks(-1);
+    if (!drag) spin = !reduced;
+  }, 900);
+}
+function ping(i) { const pin = DOSSIERS[i].pin; pin.classList.remove('ping'); void pin.offsetWidth; pin.classList.add('ping'); }
+function leave(href) {
+  if (reduced) { location.href = href; return; }
+  try { sessionStorage.setItem('pivot-nav', '1'); } catch (_) {}
+  document.body.classList.add('leaving');
+  setTimeout(() => { location.href = href; }, 320);
+}
+function open(i) {
+  const d = DOSSIERS[i];
+  ping(i);
+  if (!d.pub) { focusDossier(i, true); return; }
+  if (reduced) { location.href = d.href; return; }
+  d.row.classList.add('opening');
+  flyTo({ lat: d.at[1], lon: d.at[0], k: 1.7 });
+  setTimeout(() => leave(d.href), 650);
+}
+DOSSIERS.forEach((d, i) => {
+  d.row.addEventListener('mouseenter', () => focusDossier(i, true));
+  d.row.addEventListener('focus', () => focusDossier(i, true));
+  d.row.addEventListener('mouseleave', release);
+  d.row.addEventListener('blur', release);
+  if (!d.pub) d.row.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); focusDossier(i, true); } });
+});
+
+/* ---------- stage & camera ---------- */
+let STAGE = null;
+// size of the fixed layers themselves: excludes a classic scrollbar, so 3D and HTML markers share one frame
+function viewSize() {
+  const r = document.getElementById('pins').getBoundingClientRect();
+  return { W: r.width || document.documentElement.clientWidth, H: r.height || document.documentElement.clientHeight };
+}
+const wideMQ = matchMedia('(min-width: 860px)');
+function computeStage() {
+  const { W, H } = viewSize(), bar = 52;
+  if (wideMQ.matches) {
+    const col = document.querySelector('.hero').getBoundingClientRect().right;
+    return { x0: Math.min(col + 24, W * 0.55), y0: bar, x1: W, y1: H, W, H };
+  }
+  return { x0: 0, y0: bar, x1: W, y1: Math.round(H * 0.56), W, H };
+}
+const cam = { lat: 38, lon: -20, k: 0.82 };
+let tw = null, spin = !reduced, gl = null, inertia = null, drag = null, idleTimer = 0;
+function flyTo(target) {
+  inertia = null;
+  const dlon = ((target.lon - cam.lon + 540) % 360) - 180;
+  const from = { ...cam }, to = { lat: target.lat, lon: from.lon + dlon, k: target.k };
+  const ang = d3.geoDistance([from.lon, from.lat], [to.lon, to.lat]) / D2R;
+  const dur = reduced ? 0 : 900 + Math.min(1100, ang * 10);
+  tw = { from, to, t0: performance.now(), dur, dip: Math.min(0.3, ang / 300) };
+  if (!dur) { Object.assign(cam, to); tw = null; }
+}
+
+/* ---------- globe ---------- */
+function buildGlobe(WORLD) {
+  const renderer = new THREE.WebGLRenderer({ canvas: $('#globe'), antialias: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  renderer.setClearColor(COL.ink, 1);
+  renderer.setSize(STAGE.W, STAGE.H, false);
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(FOV, STAGE.W / STAGE.H, 1, 6000);
+  scene.add(new THREE.AmbientLight(0xffffff, 0.74));
+  const sun = new THREE.DirectionalLight(0xffffff, 0.42); scene.add(sun);
+  const TW = 4096, TH = 2048, tcan = document.createElement('canvas'); tcan.width = TW; tcan.height = TH;
+  const tctx = tcan.getContext('2d');
+  const tpath = d3.geoPath(d3.geoEquirectangular().scale(TW / (2 * Math.PI)).translate([TW / 2, TH / 2]).precision(0.1), tctx);
+  tctx.fillStyle = COL.ocean; tctx.fillRect(0, 0, TW, TH);
+  tctx.beginPath(); tpath(d3.geoGraticule().step([15, 15])()); tctx.strokeStyle = 'rgba(120,150,185,0.10)'; tctx.lineWidth = 2; tctx.stroke();
+  tctx.beginPath(); WORLD.features.forEach(f => tpath(f)); tctx.fillStyle = COL.land; tctx.fill();
+  tctx.beginPath(); tpath(WORLD.features.find(f => f.id === 'GRL')); tctx.fillStyle = COL.glacierDeep; tctx.fill();
+  const tex = new THREE.CanvasTexture(tcan);
+  tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  scene.add(new THREE.Mesh(new THREE.SphereGeometry(R, 160, 120), new THREE.MeshLambertMaterial({ map: tex })));
+  const bpos = [];
+  WORLD.features.forEach(f => {
+    const polys = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates;
+    polys.forEach(poly => poly.forEach(ring => {
+      const d = densify(ring, 1.5);
+      for (let i = 0; i < d.length - 1; i++) {
+        const a = ll2v(d[i][1], d[i][0], R * 1.0012), b = ll2v(d[i + 1][1], d[i + 1][0], R * 1.0012);
+        bpos.push(a.x, a.y, a.z, b.x, b.y, b.z);
+      }
+    }));
+  });
+  const bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.Float32BufferAttribute(bpos, 3));
+  scene.add(new THREE.LineSegments(bg, new THREE.LineBasicMaterial({ color: COL.line, transparent: true, opacity: 0.9 })));
+  scene.add(new THREE.Mesh(new THREE.SphereGeometry(R * 1.14, 64, 64), new THREE.ShaderMaterial({
+    uniforms: { c: { value: new THREE.Color(COL.glacier) } },
+    vertexShader: 'varying vec3 vN; void main(){ vN = normalize(normalMatrix * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+    fragmentShader: 'uniform vec3 c; varying vec3 vN; void main(){ float f = clamp(-dot(vN, vec3(0.0,0.0,1.0)) / 0.5, 0.0, 1.0); gl_FragColor = vec4(c * pow(f, 2.6) * 0.5, 1.0); }',
+    side: THREE.BackSide, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false,
+  })));
+  {
+    const n = 1400, pos = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) {
+      const u = Math.random() * 2 - 1, a = Math.random() * Math.PI * 2, s = Math.sqrt(1 - u * u), r = 2600;
+      pos[i * 3] = r * s * Math.cos(a); pos[i * 3 + 1] = r * u; pos[i * 3 + 2] = r * s * Math.sin(a);
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color: 0x9fb4c8, size: 1.3, sizeAttenuation: false, transparent: true, opacity: 0.55 })));
+  }
+  // arcs between related dossiers
+  const arcs = LINKS.map(([a, b]) => {
+    const A = DOSSIERS[a].at, B = DOSSIERS[b].at, ang = d3.geoDistance(A, B) / D2R;
+    // great circle lifted into a clean arch; it leaves and lands exactly on the two pins
+    // bell profile (sin²): the arch lands tangentially on each pin, so no hook near the horizon
+    const dense = densify([A, B], 0.5), n = dense.length, h = 0.02 + ang / 1200;
+    const vecs = dense.map((p, i) => ll2v(p[1], p[0], R * (1.004 + h * Math.sin(Math.PI * i / (n - 1)) ** 2)));
+    const seg = (n - 1) * 4;
+    const mat = lineMat(COL.glacier, 0.4);
+    const mesh = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(vecs), seg, 0.3, 8, false), mat);
+    mesh.geometry.setDrawRange(0, 0);
+    scene.add(mesh);
+    const capGeo = new THREE.SphereGeometry(0.3, 12, 8);
+    const caps = [vecs[0], vecs[n - 1]].map(v => { const c = new THREE.Mesh(capGeo, mat); c.position.copy(v); c.visible = false; scene.add(c); return c; });
+    return { mesh, mat, seg, caps, a, b, target: 0.4 };
+  });
+  return { renderer, scene, camera, sun, arcs, t0: performance.now() };
+}
+function highlightLinks(i) {
+  if (!gl) return;
+  gl.arcs.forEach(arc => { arc.target = i < 0 ? 0.4 : (arc.a === i || arc.b === i) ? 1 : 0.12; });
+}
+
+/* ---------- drag to rotate ---------- */
+const globeCanvas = $('#globe');
+function degPerPx() { const st = STAGE, smin = Math.min(st.x1 - st.x0, st.y1 - st.y0); return (180 / Math.PI) / Math.max(40, cam.k * smin / 2); }
+globeCanvas.addEventListener('pointerdown', e => {
+  if (e.button !== 0 || !gl) return;
+  drag = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), touch: e.pointerType !== 'mouse', axis: null, vlon: 0, vlat: 0 };
+});
+globeCanvas.addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y, now = performance.now(), dt = Math.max(1, now - drag.t);
+  if (!drag.axis) {
+    if (Math.abs(dx) + Math.abs(dy) < (drag.touch ? 8 : 4)) return;
+    drag.axis = !drag.touch ? 'xy' : Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+    if (drag.axis === 'y') { drag = null; return; }
+    try { globeCanvas.setPointerCapture(e.pointerId); } catch (_) {}
+    tw = null; inertia = null; spin = false; clearTimeout(idleTimer);
+    globeCanvas.classList.add('dragging'); document.body.classList.add('dragged');
+  }
+  const k = degPerPx(), dl = -dx * k, da = drag.touch ? 0 : dy * k;
+  cam.lon += dl; cam.lat = clamp(cam.lat + da, -70, 85);
+  drag.vlon = dl / dt; drag.vlat = da / dt; drag.x = e.clientX; drag.y = e.clientY; drag.t = now;
+});
+function endDrag(e) {
+  if (!drag || (e && e.pointerId !== drag.id)) return;
+  if (drag.axis) {
+    if (!reduced && performance.now() - drag.t < 80) inertia = { vlon: drag.vlon, vlat: drag.vlat };
+    if (!reduced) idleTimer = setTimeout(() => { if (focused < 0) spin = true; }, 3500);
+  }
+  globeCanvas.classList.remove('dragging');
+  drag = null;
+}
+globeCanvas.addEventListener('pointerup', endDrag);
+globeCanvas.addEventListener('pointercancel', endDrag);
+
+/* ---------- loop ---------- */
+const coords = $('#coords');
+let last = performance.now(), lastTxt = '';
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(64, now - last); last = now;
+  if (!gl) return;
+  if (tw) {
+    const t = clamp((now - tw.t0) / tw.dur, 0, 1), e = ease(t);
+    cam.lat = tw.from.lat + (tw.to.lat - tw.from.lat) * e;
+    cam.lon = tw.from.lon + (tw.to.lon - tw.from.lon) * e;
+    cam.k = (tw.from.k + (tw.to.k - tw.from.k) * e) * (1 - tw.dip * Math.sin(Math.PI * e));
+    if (t >= 1) { cam.k = tw.to.k; tw = null; }
+  } else if (inertia) {
+    cam.lon += inertia.vlon * dt; cam.lat = clamp(cam.lat + inertia.vlat * dt, -70, 85);
+    const f = Math.exp(-dt / 380); inertia.vlon *= f; inertia.vlat *= f;
+    if (Math.abs(inertia.vlon) + Math.abs(inertia.vlat) < 0.0005) inertia = null;
+  } else if (spin && !drag) {
+    cam.lon += dt * 0.004;
+    cam.lat += (34 - cam.lat) * Math.min(1, dt / 4000);
+    cam.k += (0.82 - cam.k) * Math.min(1, dt / 3000);
+  }
+  cam.lon = ((cam.lon + 540) % 360) - 180;
+  // arcs draw in once, then follow the highlighted dossier
+  const grow = reduced ? 1 : clamp((now - gl.t0 - 600) / 1800, 0, 1);
+  gl.arcs.forEach(arc => {
+    arc.mesh.geometry.setDrawRange(0, Math.floor(arc.seg * ease(grow)) * 48);
+    arc.caps[0].visible = grow > 0; arc.caps[1].visible = grow >= 1;
+    arc.mat.opacity += (arc.target - arc.mat.opacity) * Math.min(1, dt / 160);
+  });
+  const st = STAGE, { renderer, camera, scene, sun } = gl;
+  const smin = Math.min(st.x1 - st.x0, st.y1 - st.y0);
+  const d = Math.max(R * 1.12, R * st.H / (cam.k * smin * Math.tan(FOV * D2R / 2)));
+  camera.position.copy(ll2v(clamp(cam.lat, -88, 88), cam.lon, d));
+  camera.up.set(0, 1, 0); camera.lookAt(0, 0, 0);
+  const cx = (st.x0 + st.x1) / 2, cy = (st.y0 + st.y1) / 2;
+  camera.setViewOffset(st.W, st.H, -(cx - st.W / 2), -(cy - st.H / 2), st.W, st.H);
+  camera.updateProjectionMatrix();
+  sun.position.copy(camera.position).add(new THREE.Vector3(0, d * 0.5, 0));
+  updateHorizon(camera);
+  renderer.render(scene, camera);
+  const cpos = camera.position, cl = cpos.length();
+  DOSSIERS.forEach((dd, i) => {
+    const v = ll2v(dd.at[1], dd.at[0], R * 1.004);
+    const alpha = clamp((cpos.dot(v) - R * R) / (cl * R - R * R) * 5, 0, 1);
+    const p = v.clone().project(camera);
+    const x = (p.x + 1) / 2 * st.W, y = (1 - p.y) / 2 * st.H;
+    dd.pin.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`;
+    dd.pin.style.opacity = alpha.toFixed(2);
+    dd.pin.style.pointerEvents = alpha > 0.3 ? 'auto' : 'none';
+    if (i === focused) {
+      const w = tip.offsetWidth, h = tip.offsetHeight;
+      const tx = clamp(x + 18, 8, st.W - w - 8), ty = clamp(y - h - 14, st.y0 + 4, st.H - h - 8);
+      tip.style.transform = `translate3d(${tx.toFixed(1)}px,${ty.toFixed(1)}px,0)`;
+      tip.style.opacity = alpha > 0.3 ? '' : '0';
+    }
+  });
+  const km = Math.round((d - R) / R * EARTH_KM / 100) * 100;
+  const txt = `${fmtDeg(clamp(cam.lat, -88, 88), 'N', 'S')} · ${fmtDeg(cam.lon, 'E', T.W)} · ${T.alt} ${km.toLocaleString(T.locale)} km`;
+  if (txt !== lastTxt) { coords.textContent = txt; lastTxt = txt; }
+}
+
+// links: the language switch slides, a dossier link flies to its region, every page change fades
+document.querySelectorAll('[data-lang-switch]').forEach(a => a.addEventListener('click', e => {
+  e.preventDefault();
+  const sw = a.closest('.lang'); sw.dataset.on = a.dataset.langSwitch; sw.classList.add('switching');
+  setTimeout(() => leave(a.getAttribute('href')), reduced ? 0 : 260);
+}));
+document.addEventListener('click', e => {
+  const a = e.target.closest && e.target.closest('a[href]');
+  if (!a || e.defaultPrevented || a.target === '_blank' || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+  const href = a.getAttribute('href');
+  if (!href || href[0] === '#' || /^[a-z]+:/i.test(href)) return;
+  e.preventDefault();
+  const i = DOSSIERS.findIndex(d => d.pub && d.href === href);
+  if (i >= 0 && gl) open(i); else leave(href);
+});
+const after = $('.after');
+function onScroll() { document.body.classList.toggle('past', after.getBoundingClientRect().top < innerHeight * 0.7); }
+addEventListener('scroll', onScroll, { passive: true });
+function resize() {
+  STAGE = computeStage();
+  if (gl) { gl.renderer.setSize(STAGE.W, STAGE.H, false); gl.camera.aspect = STAGE.W / STAGE.H; }
+}
+let resizeRaf = 0;
+const queueResize = () => { cancelAnimationFrame(resizeRaf); resizeRaf = requestAnimationFrame(resize); };
+if ('ResizeObserver' in window) new ResizeObserver(queueResize).observe(pinLayer);
+addEventListener('resize', queueResize);
+if (wideMQ.addEventListener) wideMQ.addEventListener('change', queueResize);
+resize(); onScroll();
+// world.json is delta-encoded (0.01°): rebuild GeoJSON features
+function unpackWorld(w) {
+  if (w.type === 'FeatureCollection') return w;
+  const q = w.s;
+  return { type: 'FeatureCollection', features: w.f.map(f => {
+    const polys = f.p.map(poly => poly.map(r => { const o = []; let x = 0, y = 0; for (let i = 0; i < r.length; i += 2) { x += r[i]; y += r[i + 1]; o.push([x / q, y / q]); } return o; }));
+    return { type: 'Feature', id: f.id, geometry: polys.length === 1 ? { type: 'Polygon', coordinates: polys[0] } : { type: 'MultiPolygon', coordinates: polys } };
+  }) };
+}
+fetch('world.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(world => {
+  try { gl = buildGlobe(unpackWorld(world)); document.body.classList.add('gl-ready'); } catch (e) { globeCanvas.style.display = 'none'; document.body.classList.add('gl-failed'); }
+}).catch(() => { globeCanvas.style.display = 'none'; document.body.classList.add('gl-failed'); });
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

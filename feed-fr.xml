@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+<channel>
+  <title>PIVOT · Mises à jour des dossiers</title>
+  <link>https://pivot-geo.fr/</link>
+  <description>Le journal daté des corrections et des ajouts apportés aux dossiers de PIVOT.</description>
+  <language>fr</language>
+  <lastBuildDate>Wed, 02 Dec 2026 08:00:00 GMT</lastBuildDate>
+  <item>
+    <title>La Chine peut-elle faire des terres rares une arme ? · Publication du dossier, à jour de la trêve prolongée jusqu'au 10 janvier 2027</title>
+    <link>https://pivot-geo.fr/terres-rares.html#journal</link>
+    <guid isPermaLink="false">pivot:terres-rares.html:2026-12-02</guid>
+    <pubDate>Wed, 02 Dec 2026 08:00:00 GMT</pubDate>
+    <description>Publication du dossier en 14 chapitres, de la géologie des terres rares aux ripostes américaine, européenne et japonaise, à jour de la prolongation de la trêve sino-américaine jusqu'au 10 janvier 2027.</description>
+  </item>
+  <item>
+    <title>Le « bouclier de silicium » protège-t-il vraiment Taïwan ? · Publication du dossier, à jour des élections du 28 novembre 2026</title>
+    <link>https://pivot-geo.fr/taiwan.html#journal</link>
+    <guid isPermaLink="false">pivot:taiwan.html:2026-12-01</guid>
+    <pubDate>Tue, 01 Dec 2026 08:00:00 GMT</pubDate>
+    <description>Publication du dossier en 14 chapitres, de la géographie de l'île à la position de ses voisins, à jour des élections locales et du référendum du 28 novembre 2026.</description>
+  </item>
+  <item>
+    <title>Pourquoi le Groenland est-il devenu un enjeu stratégique ? · Chapitres 10 et 11, banquise année par année depuis 1979</title>
+    <link>https://pivot-geo.fr/groenland.html#journal</link>
+    <guid isPermaLink="false">pivot:groenland.html:2026-10-31</guid>
+    <pubDate>Sat, 31 Oct 2026 08:00:00 GMT</pubDate>
+    <description>Ajout des chapitres 10 (qui possède le pôle Nord ?) et 11 (ce que veulent les Groenlandais), d'un curseur pour suivre la banquise année par année depuis 1979 et des noms groenlandais sur les cartes.</description>
+  </item>
+  <item>
+    <title>Pourquoi le Groenland est-il devenu un enjeu stratégique ? · Chapitres 07 à 09, plans de défense danois</title>
+    <link>https://pivot-geo.fr/groenland.html#journal</link>
+    <guid isPermaLink="false">pivot:groenland.html:2026-10-30</guid>
+    <pubDate>Fri, 30 Oct 2026 08:00:00 GMT</pubDate>
+    <description>Ajout des chapitres 07 à 09 (Camp Century et Thulé, la Russie, la Chine), des plans de défense danois et du débat du 12 octobre au Parlement groenlandais. Nouvelles cartes : portée du radar de Pituffik, production mondiale de terres rares, surface du projet Iceworm, vol du B-52 de Thulé.</description>
+  </item>
+  <item>
+    <title>Pourquoi le Groenland est-il devenu un enjeu stratégique ? · Publication du dossier</title>
+    <link>https://pivot-geo.fr/groenland.html#journal</link>
+    <guid isPermaLink="false">pivot:groenland.html:2026-10-10</guid>
+    <pubDate>Sat, 10 Oct 2026 08:00:00 GMT</pubDate>
+    <description>Publication du dossier, à jour de l'accord de sécurité du 22 septembre 2026.</description>
+  </item>
+</channel>
+</rss>
